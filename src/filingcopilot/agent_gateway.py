@@ -37,6 +37,7 @@ class OpenAIGateway:
         self._required_unsupported: set[str] = set()
         self._json_mode_unsupported: set[str] = set()
         self._json_schema_unsupported: set[str] = set()
+        self._reasoning_unsupported: set[str] = set()
         # Provider headers are optional; ignore malformed JSON configuration.
         extra_headers = {}
         raw_headers = os.getenv("FC_EXTRA_HEADERS", "").strip()
@@ -281,6 +282,18 @@ class OpenAIGateway:
             kwargs["top_p"] = self.settings.model_top_p
         if self.settings.model_seed is not None:
             kwargs["seed"] = self.settings.model_seed
+        # Optional thinking-budget control. Providers that do not understand
+        # the field fall back below instead of failing the research run.
+        reasoning = (
+            self.settings.review_reasoning_effort
+            if review
+            else self.settings.reasoning_effort
+        )
+        if reasoning and model not in self._reasoning_unsupported:
+            kwargs["extra_body"] = {
+                **kwargs.get("extra_body", {}),
+                "reasoning_effort": reasoning,
+            }
         if tools:
             kwargs.update(tools=tools)
         required = bool(tools) and model not in self._required_unsupported
@@ -327,6 +340,25 @@ class OpenAIGateway:
                 break
             except (APIConnectionError, APIStatusError) as exc:
                 status = exc.status_code if isinstance(exc, APIStatusError) else None
+                if (
+                    reasoning
+                    and isinstance(exc, APIStatusError)
+                    and status == 400
+                    and "reasoning" in str(exc).lower()
+                ):
+                    self._reasoning_unsupported.add(model)
+                    reasoning = None
+                    kwargs.pop("extra_body", None)
+                    retries.append(
+                        {
+                            "attempt": attempt,
+                            "error_type": type(exc).__name__,
+                            "status": status,
+                            "fallback": "reasoning_effort=off",
+                        }
+                    )
+                    exc.gateway_retries = retries
+                    continue
                 if json_mode and status == 400 and "response_format" in str(exc).lower():
                     if json_mode == "json_schema":
                         self._json_schema_unsupported.add(model)

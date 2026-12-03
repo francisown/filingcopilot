@@ -61,6 +61,8 @@ Two of the 100 answerable questions returned partial answers with explicit gaps 
 
 **Speed:** numeric questions are usually answered in under a second; long narrative questions call the model and an independent reviewer, so they can take minutes. The pre-change full run had a model-backed P95 of 842 seconds. The post-change 140-question rerun reached **P50 121 s / P95 465 s** with 98/100 answerable rows; coverage review is skipped on non-final repair passes. Two review `length` turns remain and two negation answers are short, so this is a speed/coverage trade-off rather than a free win. See [Latency budget](docs/latency-budget.md).
 
+**Interactive profile:** the defaults above are tuned for batch evaluation. With a zero model interval, a 60-second review timeout, batch size 8, and `glm-5.3-flash` as the reviewer, the 140-question set reached **98/100** answerable rows with **P50 45.6 s / P95 90.6 s**, 0 unsupported claims and 0 numeric errors (4.28 M tokens). See [Interactive speed profile](docs/speed-profile.md).
+
 ## Try it in 60 seconds
 
 Python 3.10 or later is required. The bundled filing example works without an API key or GPU.
@@ -151,8 +153,8 @@ Model requests may incur provider charges. The application does not place trades
 For an OpenCode Go subscription, use
 `FC_API_BASE=https://opencode.ai/inference/go/openai/v1`, a stable
 `FC_SESSION_ID`, and the HTTP model ids (`deepseek-v4.1-flash`,
-`mimo-v2.6-flash`). The pay-as-you-go base URL and the free-tier models do not
-accept a Go key from an external client. See [OpenCode Go](docs/opencode-go.md).
+`glm-5.3-flash`; `mimo-v2.6-flash` is a slower fallback). The pay-as-you-go
+base URL and the free-tier models do not accept a Go key from an external client. See [OpenCode Go](docs/opencode-go.md).
 
 ## Disclosure monitoring (Monitor v1)
 
@@ -182,6 +184,7 @@ SMTP/Slack, brief-budget and scoring details are in
 - [Architecture](docs/architecture.md)
 - [Evaluation and denominators](docs/evaluation.md)
 - [Latency and cost budget](docs/latency-budget.md)
+- [Interactive speed profile](docs/speed-profile.md)
 - [Case study](docs/case-study.md)
 - [Installation](docs/installation.md)
 - [User guide](docs/user-guide.md)

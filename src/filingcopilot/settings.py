@@ -157,6 +157,11 @@ class Settings:
     model_temperature: float | None = None
     model_top_p: float | None = None
     model_seed: int | None = None
+    # Optional thinking-budget control for providers that expose it. Passed as
+    # reasoning_effort in the request body; unsupported providers fall back to
+    # the model default instead of failing the run.
+    reasoning_effort: str | None = None
+    review_reasoning_effort: str | None = None
     # Narrative filing research can require several independent evidence
     # passes.  A generous cooperative ceiling prevents an unfinished request
     # from running forever without imposing the old 300-second cutoff.
@@ -282,6 +287,8 @@ class Settings:
             model_temperature=_optional_float("FC_MODEL_TEMPERATURE", minimum=0.0, maximum=2.0),
             model_top_p=_optional_float("FC_MODEL_TOP_P", minimum=0.0, maximum=1.0),
             model_seed=_optional_int("FC_MODEL_SEED"),
+            reasoning_effort=os.getenv("FC_REASONING_EFFORT", "").strip().lower() or None,
+            review_reasoning_effort=os.getenv("FC_REVIEW_REASONING_EFFORT", "").strip().lower() or None,
             research_timeout=_optional_timeout("FC_RESEARCH_TIMEOUT", 3000.0),
             review_reserve_seconds=max(0.0, min(300.0, float(os.getenv("FC_REVIEW_RESERVE_SECONDS", "30")))),
             # A first-time quarterly refresh can need several SEC documents.

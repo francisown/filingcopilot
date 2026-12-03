@@ -61,6 +61,8 @@ FilingCopilot 是一个在本地运行的 SEC 财报研究工作台。它会找�
 
 **速度：** 数字类问题通常不到一秒；需要阅读大段原文的叙述题会调用模型和独立审查，可能要几分钟。优化前全量模型题 P95 为 842 秒；优化后 140 题重跑为 **P50 121 秒 / P95 465 秒**，可答问题 98/100；非最终 repair 轮跳过 coverage review。仍有 2 条 review `length`、2 条偏短的否定题答案，所以这是速度/coverage 取舍，不是无代价提升。详见[延迟预算](docs/latency-budget.md)。
 
+**交互式配置：** 上面的默认值面向批处理。使用 0 秒模型间隔、60 秒 review 超时、batch 8，并把 reviewer 换成 `glm-5.3-flash` 后，140 题达到 **98/100** 可答回答，模型题 **P50 45.6 秒 / P95 90.6 秒**，0 无来源结论、0 数值错误（428 万 token）。详见[交互式速度配置](docs/speed-profile.md)。
+
 ## 60 秒试用
 
 需要 Python 3.10 或以上。内置财报示例不需要 API Key 或 GPU。
@@ -147,7 +149,7 @@ FC_EMBEDDING_MODE=off .venv/bin/python -m filingcopilot serve --port 8159
 
 模型请求可能产生供应商费用，应用不会执行交易。准备新的财报需要网络和合规的 SEC 用户代理；已有本地资料可以离线查询。
 
-OpenCode Go 的接口地址是 `https://opencode.ai/inference/go/openai/v1`，模型 ID 用 `deepseek-v4.1-flash`、`mimo-v2.6-flash`，并需要稳定的 `FC_SESSION_ID`。详见 [OpenCode Go 接口](docs/opencode-go.md)。
+OpenCode Go 的接口地址是 `https://opencode.ai/inference/go/openai/v1`，模型 ID 用 `deepseek-v4.1-flash`、`glm-5.3-flash`（`mimo-v2.6-flash` 是较慢的备选），并需要稳定的 `FC_SESSION_ID`。详见 [OpenCode Go 接口](docs/opencode-go.md)。
 
 ## 披露监控（Monitor v1）
 
@@ -170,6 +172,7 @@ OpenCode Go 的接口地址是 `https://opencode.ai/inference/go/openai/v1`，�
 - [架构说明](docs/architecture.md)
 - [评测与分母口径](docs/evaluation.md)
 - [延迟与成本预算](docs/latency-budget.md)
+- [交互式速度配置](docs/speed-profile.md)
 - [案例研究](docs/case-study.zh-CN.md)
 - [安装说明](docs/installation.md)
 - [用户指南](docs/user-guide.md)

@@ -25,3 +25,5 @@ models/
 
 evaluation/external/data/*.parquet
 evaluation/external/data/*.jsonl
+.coverage
+.coverage.*
