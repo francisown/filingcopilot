@@ -48,7 +48,7 @@ FilingCopilot is a research workspace for SEC filings that runs on your machine.
 
 ## Latest snapshot
 
-Latest local run: 2026-11-12, 140 questions, DeepSeek research and Mimo review, four questions processed in parallel. The 100 answerable questions and 40 boundary/policy questions are reported separately.
+Latest run: **2026-12-03**, 140 questions, DeepSeek research and `glm-5.3-flash` review, one worker. The 100 answerable questions and 40 boundary/policy questions are reported separately.
 
 | What | Result |
 |---|---:|
@@ -56,12 +56,13 @@ Latest local run: 2026-11-12, 140 questions, DeepSeek research and Mimo review, 
 | Expected refusals / market-policy cases | **20 / 20 · 20 / 20** |
 | Unsupported claims / numeric errors | **0 / 0** |
 | Delivered claims with a source citation | **100%** |
+| Model-backed P50 / P95 | **45.6 s / 90.6 s** |
+| Overall P50 / P95 | 0.04 s / 82.3 s |
+| Total tokens | 4.28 M |
 
-Two of the 100 answerable questions returned partial answers with explicit gaps (`negation-013/018`); the rest returned complete answers. Two negation answers are intentionally short and remain visible as a quality caveat. Latency, token counts, the numeric audit and the exact question IDs are in [Evaluation](docs/evaluation.md); raw run records stay local and are not committed. These are engineering measurements, not an independent human accuracy study.
+Two answerable causal questions returned partial answers with explicit gaps (`causality-003/019`); the rest returned complete answers. Failure accounting is explicit: **0 hard failures**, **2 evidence gaps**, **40 expected cases** (20 refusals + 20 market-policy). Latency, token counts, the numeric audit and the exact question IDs are in [Evaluation](docs/evaluation.md) and [Interactive speed profile](docs/speed-profile.md); raw run records stay local and are not committed. These are engineering measurements, not an independent human accuracy study.
 
-**Speed:** numeric questions are usually answered in under a second; long narrative questions call the model and an independent reviewer, so they can take minutes. The pre-change full run had a model-backed P95 of 842 seconds. The post-change 140-question rerun reached **P50 121 s / P95 465 s** with 98/100 answerable rows; coverage review is skipped on non-final repair passes. Two review `length` turns remain and two negation answers are short, so this is a speed/coverage trade-off rather than a free win. See [Latency budget](docs/latency-budget.md).
-
-**Interactive profile:** the defaults above are tuned for batch evaluation. With a zero model interval, a 60-second review timeout, batch size 8, and `glm-5.3-flash` as the reviewer, the 140-question set reached **98/100** answerable rows with **P50 45.6 s / P95 90.6 s**, 0 unsupported claims and 0 numeric errors (4.28 M tokens). See [Interactive speed profile](docs/speed-profile.md).
+**Speed:** numeric questions are usually answered in under a second. Model-backed narrative questions in the 140-question run reached **P50 45.6 s / P95 90.6 s**. The default configuration is a batch profile; the interactive profile is documented in [Interactive speed profile](docs/speed-profile.md). The historical Mimo batch baseline (P50 121.3 s / P95 464.6 s) is retained in [Latency budget](docs/latency-budget.md) for comparison.
 
 ## Try it in 60 seconds
 

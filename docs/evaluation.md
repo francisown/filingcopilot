@@ -1,8 +1,43 @@
 # Evaluation
 
-This page records the frozen pre-optimization baseline and the latest
-post-optimization reruns. Raw intermediate runs, provider request logs and the
-full machine-readable result files stay local; they are not committed.
+This page records the current interactive run and the historical batch
+baselines. Raw intermediate runs, provider request logs and the full
+machine-readable result files stay local; they are not committed.
+
+## Current interactive run (2026-12-03)
+
+140 questions, `deepseek-v4.1-flash` research and `glm-5.3-flash` review, one
+worker, zero model interval, 60-second review timeout, batch size 8, 60-second
+model timeout, 300-second research ceiling, 180-second refresh timeout,
+8 rounds / 20 tools. The full configuration is in
+[Interactive speed profile](speed-profile.md).
+
+| Metric | Result |
+|---|---:|
+| Answerable coverage | **98 / 100** |
+| Expected refusals | **20 / 20** |
+| Market-source policy cases | **20 / 20** |
+| Unsupported claims / numeric errors | **0 / 0** |
+| Citation support on delivered rows | **100%** |
+| Model-backed P50 / P95 | **45.6 s / 90.6 s** |
+| Overall P50 / P95 | 0.04 s / 82.3 s |
+| Total tokens | 4.28 M |
+| Failure accounting | **0 hard · 2 evidence gaps · 40 expected cases** |
+
+`causality-003` and `causality-019` are the two evidence gaps; both returned
+explicit limitations and no unsupported claim. There were no wrong refusals,
+unsupported claims, numeric errors, citation failures, timeouts or runner
+errors. These are engineering coverage measurements, not an independent human
+accuracy study.
+
+The failure file is a **categorized non-answered list**, not a failure count:
+`failure_count` is 2 (the evidence gaps), `hard_failure_count` is 0, and
+`expected_case_count` is 40 (20 expected refusals + 20 market-policy cases).
+Expected cases are never counted as failures. `failure_breakdown` reports the
+full classification for every row.
+
+The sections below are the historical Mimo batch baseline, retained for
+comparison; they are not the current headline.
 
 ## Frozen pre-optimization baseline (2026-11-02)
 

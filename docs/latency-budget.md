@@ -5,6 +5,13 @@ effective wall-clock limit for every question shape; narrative routes do not
 silently extend it. Set `FC_RESEARCH_TIMEOUT=0` or `none` only for an explicitly
 unlimited local run.
 
+> **Current interactive profile (2026-12-03):** DeepSeek research +
+> `glm-5.3-flash` review, 98/100 answerable coverage, model-backed
+> **P50 45.6 s / P95 90.6 s**. See [Interactive speed profile](speed-profile.md).
+> The numbers below are the historical Mimo batch baseline and the
+> default-config analysis; they are retained for comparison, not as the current
+> headline.
+
 ## Frozen pre-optimization baseline
 
 The frozen baseline full record used DeepSeek for research and Mimo for review.
@@ -205,7 +212,7 @@ negation rows are intentionally short. They are answer-shaping/review outcomes,
 not retrieval or token truncation. Do not use the 8,192-only 618.3 s P95 or the
 six-row 349.6 s result as the product number.
 
-## Current status
+## Historical Mimo status
 
 Landed: a bounded review attempt cap, one verifier retry, compact scalar verdict
 fields, one review-driven repair, coverage review skipped on non-final repair

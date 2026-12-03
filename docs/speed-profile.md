@@ -109,14 +109,17 @@ tools 20, one worker. One worker is deliberate: the runner produced SQLite
 | Model-backed P50 / P95 | **45.6 s / 90.6 s** |
 | Overall P50 / P95 | 0.04 s / 82.3 s |
 | Total tokens | 4.28 M |
+| Hard failures / evidence gaps / expected cases | **0 / 2 / 40** |
 | Timeouts / runner errors | 0 / 0 |
 
 The published baseline on the same 140 questions was **121.3 s / 464.6 s**
 with **98/100** answerable rows. This profile is about **2.7× faster at P50
 and 5.1× faster at P95** at the same answerable coverage.
 
-Two rows were partial: `causality-003` and `causality-019`. Both carry explicit
-evidence gaps and delivered no unsupported claim.
+Two rows were evidence gaps: `causality-003` and `causality-019`. Both carry
+explicit limitations and delivered no unsupported claim. The failure accounting
+is 0 hard failures, 2 evidence gaps and 40 expected cases; expected refusals and
+market-policy cases are not counted as failures.
 
 If answer coverage matters more than tail latency, use the original
 `FC_REVIEW_TIMEOUT=300` and `FC_REVIEW_ATTEMPTS=2`. That is the batch profile.
