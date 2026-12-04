@@ -501,7 +501,7 @@ def _merge_blocks(blocks: list, max_chars: int, *, boundaries: set[int] | None =
     232 characters — a single paragraph with no surrounding context. Ranking
     fragments at that size loses the surrounding sentences a question is phrased
     against; the page-level path in this repository uses 3,000-character chunks
-    with a 4,000-character parent and reaches page@5 0.850.
+    with a 4,000-character parent.
     """
     merged: list = []
     for index, (text, section, anchor, page, parent_section) in enumerate(blocks):

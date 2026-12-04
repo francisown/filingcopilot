@@ -450,11 +450,11 @@ def run(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--gold", type=Path, default=Path("evaluation/semantic_questions_v1.json"))
-    parser.add_argument("--results", type=Path, default=Path("artifacts/semantic-evaluation-results-2026-10-11.json"))
-    parser.add_argument("--failures", type=Path, default=Path("artifacts/semantic-evaluation-failures-2026-10-11.json"))
-    parser.add_argument("--output", type=Path, default=Path("artifacts/semantic-evaluation-2026-10-11.json"))
+    parser.add_argument("--results", type=Path, default=Path("artifacts/semantic-evaluation-results.json"))
+    parser.add_argument("--failures", type=Path, default=Path("artifacts/semantic-evaluation-failures.json"))
+    parser.add_argument("--output", type=Path, default=Path("artifacts/semantic-evaluation.json"))
     parser.add_argument("--limit", type=int)
-    parser.add_argument("--checkpoint", type=Path, default=Path("artifacts/semantic-evaluation-checkpoint-2026-10-11.json"))
+    parser.add_argument("--checkpoint", type=Path, default=Path("artifacts/semantic-evaluation-checkpoint.json"))
     parser.add_argument(
         "--workers",
         type=int,

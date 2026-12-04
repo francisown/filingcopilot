@@ -47,15 +47,15 @@ The output is `evaluation/external/data/financebench.jsonl` plus a manifest with
 the source URL, license, row count, and SHA256. The `data/` directory is
 gitignored; the dataset is not committed.
 
-**Measured result (support update 2026-10-26):** evidence-page benchmark: 150 public rows, 163 evidence pages, company+year scope, section-aware 3,000-character chunks with a 4,000-character parent window and title-based top1 rerank: **page hit@5 0.920 / page@1 0.687 / snippet hit@5 0.920 / full/partial/unsupported answer top1 0.207/0.133/0.660 raw; 0.738 on 42 full-evaluable rows / MRR 0.784**. The earlier any-one-number answer figures (0.427 / 0.913) are retired. Full-filing benchmark: 61 parsed PDFs and 113 questions with BGE ONNX reranking: **page hit@5 0.850 / page@1 0.540 / snippet hit@5 0.858 / snippet hit@1 0.531 / MRR 0.664**; BGE adds about 1.8s P95 on CPU. The 22-question new-document check reaches page hit@1 0.545 / page hit@5 0.773 / MRR 0.621 with BGE; it remains small and document-selected. The earlier global-corpus number (0.507/0.407) is retired because it ignored global-corpus number (0.507/0.407) is retired because it ignored the product's selected-company scope. The support record is generated locally and not committed; the release-facing summary is [evaluation.md](../../docs/evaluation.md).
+Current metric results are generated locally and are not committed. Run the evaluators below to produce page, snippet and answer-support numbers for the current corpus; the release-facing protocol is in [evaluation.md](../../docs/evaluation.md).
 
 ### 2. FinDER — answer-support benchmark
 
 Use FinDER when the metric is **answer-supported retrieval**, not raw FinanceBench
 answer matching. FinanceBench contains many computed answers that never appear on
-the evidence page; 42/150 rows are full-evaluable, 28 partial and 80 unsupported
-under the support classifier. FinDER exposes the reference excerpts directly, so
-the retrieved reference can be checked for the answer.
+the evidence page; the support classifier separates full, partial and unsupported
+rows. FinDER exposes the reference excerpts directly, so the retrieved reference
+can be checked for the answer.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\evaluate_finder.py `
