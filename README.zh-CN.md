@@ -62,7 +62,7 @@ FilingCopilot 是一个在本地运行的 SEC 财报研究工作台。它会找�
 
 2 道因果题返回带明确缺口的部分回答（`causality-003/019`），其余为完整回答。失败口径：**0 个硬失败**、**2 个证据缺口**、**40 个预期用例**（20 拒答 + 20 行情策略）。完整延迟、token、数值审计和具体题目见[评测记录](docs/evaluation.md)和[交互式速度配置](docs/speed-profile.md)；原始运行记录保留在本地，不提交到仓库。这些是工程和工作流层面的测量，不是独立的人工准确率评估。
 
-**速度：** 数字类问题通常不到一秒；140 题里的模型叙述题达到 **P50 45.6 秒 / P95 90.6 秒**。默认配置面向批处理，交互式配置见[交互式速度配置](docs/speed-profile.md)；历史 Mimo 批处理基线（P50 121.3 秒 / P95 464.6 秒）保留在[延迟预算](docs/latency-budget.md)里做对比。
+**速度：** 数字类问题通常不到一秒；140 题里的模型叙述题达到 **P50 45.6 秒 / P95 90.6 秒**。默认配置面向批处理，交互式配置见[交互式速度配置](docs/speed-profile.md)，当前的 token / 超时预算见[延迟预算](docs/latency-budget.md)。
 
 ## 60 秒试用
 
@@ -139,7 +139,7 @@ FC_EMBEDDING_MODE=off .venv/bin/python -m filingcopilot serve --port 8159
 | `FC_SEC_USER_AGENT` | SEC 请求所需的联系人和邮箱 |
 | `FC_API_BASE` / `FC_API_KEY` | OpenAI 兼容接口地址和私钥 |
 | `FC_MODEL` | 研究模型；仓库示例使用 DeepSeek |
-| `FC_REVIEW_MODEL` | 独立审查模型；仓库示例使用 Mimo |
+| `FC_REVIEW_MODEL` | 独立审查模型；仓库示例使用 `glm-5.3-flash` |
 | `FC_RESEARCH_TIMEOUT` | 单次研究的总体时间上限；公开示例为 3,000 秒 |
 | `FC_WATCHLIST_TRIGGERS_ENABLED` | 自选列表：开启后才会扫描并创建研究任务；关闭时只报告候选 |
 | `FC_EMBEDDING_MODE` | `off` 使用关键词检索，`local` 使用可选本地向量 |
@@ -150,7 +150,7 @@ FC_EMBEDDING_MODE=off .venv/bin/python -m filingcopilot serve --port 8159
 
 模型请求可能产生供应商费用，应用不会执行交易。准备新的财报需要网络和合规的 SEC 用户代理；已有本地资料可以离线查询。
 
-OpenCode Go 的接口地址是 `https://opencode.ai/inference/go/openai/v1`，模型 ID 用 `deepseek-v4.1-flash`、`glm-5.3-flash`（`mimo-v2.6-flash` 是较慢的备选），并需要稳定的 `FC_SESSION_ID`。详见 [OpenCode Go 接口](docs/opencode-go.md)。
+OpenCode Go 的接口地址是 `https://opencode.ai/inference/go/openai/v1`，模型 ID 用 `deepseek-v4.1-flash`、`glm-5.3-flash`（`mimo-v2.6-flash` 是备选），并需要稳定的 `FC_SESSION_ID`。详见 [OpenCode Go 接口](docs/opencode-go.md)。
 
 ## 披露监控（Monitor v1）
 

@@ -18,7 +18,7 @@ FC_API_BASE=https://opencode.ai/inference/go/openai/v1
 FC_API_KEY=oc_sk_...
 FC_MODEL=deepseek-v4.1-flash
 FC_REVIEW_MODEL=glm-5.3-flash
-# Fallback reviewer: mimo-v2.6-flash (slower, 96/100 vs 98/100 on the 140 set)
+# Alternative reviewer: mimo-v2.6-flash (available as a fallback)
 FC_SESSION_ID=fc-monitor-<stable-id>
 FC_MONITORING_USE_MODEL=true
 ```

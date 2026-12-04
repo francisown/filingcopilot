@@ -1,6 +1,6 @@
 # Case study: an evidence-grounded research agent for company filings
 
-**Summary.** FilingCopilot is a local-first research workspace for company filings. It answers questions about SEC disclosures, calculates financial measures, and returns the evidence behind every answer. The strongest verified result is not a benchmark score; it is that **100 numeric claims matched SEC CompanyFacts or an independent arithmetic check with zero mismatches**, and every saved answer can be exported as a frozen package and re-checked offline. The main limitation is equally clear: the 140-question evaluation is self-reviewed, has no independent human gold standard, and the pre-optimization frozen model-using questions had a P95 latency of 842.1 seconds. Current post-optimization metrics are in [Evaluation](evaluation.md).
+**Summary.** FilingCopilot is a local-first research workspace for company filings. It answers questions about SEC disclosures, calculates financial measures, and returns the evidence behind every answer. The strongest verified result is not a benchmark score; it is that **100 numeric claims matched SEC CompanyFacts or an independent arithmetic check with zero mismatches**, and every saved answer can be exported as a frozen package and re-checked offline. The main limitation is equally clear: the 140-question evaluation is self-reviewed and has no independent human gold standard. In the current interactive run, model-backed questions reached P50 45.6 s / P95 90.6 s with 4.28 M tokens, 0 unsupported claims and 0 numeric errors. Current metrics are in [Evaluation](evaluation.md).
 
 This case study describes what was built, how the evidence layer works, what the evaluation does and does not prove, and what I would do next.
 
@@ -65,28 +65,28 @@ The architecture is described in more detail in [`docs/architecture.md`](archite
 
 The evaluation separates four questions that are often collapsed into one "accuracy" number: Did the workflow deliver an answer? Were the financial calculations correct? Did retrieval find the right passage? Did the narrative claims stay within the evidence?
 
-The recorded run used **140 unchanged bilingual questions**: 100 research questions and 40 boundary questions. The knowledge date was 2026-10-08, the corpus contained 62 filings, 1,166 facts, 39,912 statement facts, and 31,123 passages, and the run used a frozen source snapshot.
+The recorded run used **140 unchanged bilingual questions**: 100 research questions and 40 boundary questions. The knowledge date was 2026-10-08, and the run used a frozen source snapshot.
 
 | Question group | Complete | Partial | No research answer |
 |---|---:|---:|---:|
 | Numeric (20) | 20 | 0 | 0 |
-| Causes (20) | 16 | 4 | 0 |
-| Negation checks (20) | 17 | 2 | 1 |
-| Risks (20) | 18 | 2 | 0 |
+| Causes (20) | 18 | 2 | 0 |
+| Negation checks (20) | 20 | 0 | 0 |
+| Risks (20) | 20 | 0 | 0 |
 | Annual comparisons (20) | 20 | 0 | 0 |
-| **Research questions (100)** | **91** | **8** | **1** |
+| **Research questions (100)** | **98** | **2** | **0** |
 
 The other 40 questions asked about unsupported future-price guarantees or hypothetical market-source failures. All 40 received a specific boundary explanation with no model call. They are recorded as `abstained` by the runner; they are not 40 failed model answers.
 
-The pre-optimization frozen run used models for 60 questions and reported 4,868,227 tokens. Median latency for model-using questions was 237.7 seconds; P95 was 842.1 seconds. The overall median remains dominated by deterministic rows and does not describe research latency.
+The current interactive run used models for 60 questions and reported 4.28 M tokens. Model-backed latency was P50 45.6 s / P95 90.6 s. The overall median remains dominated by deterministic rows and does not describe research latency.
 
 The numeric oracle found **100 exact SEC CompanyFacts or arithmetic matches, 27 numeric claims outside that checker's scope, and zero mismatches**. The 27 unassessed claims are not counted as correct. Saved packages can be audited against available raw sources; package hashes prove internal consistency, not author identity or semantic correctness. The current branch passes the full regression suite, including the boundary, runtime, cost and security-header tests.
 
 Retrieval is measured on two levels. The internal 200-question exact-passage gold is a regression set; it measures strict paragraph identity, not human relevance. The product-scoped external check below is the number to report.
 
-**External retrieval update.** The evidence-page benchmark uses company+year scope and strict answer support: **page hit@5 0.920, page@1 0.687, snippet hit@5 0.920; 42 full-evaluable rows reach 0.738 top1 / 0.929 at5**. The full-filing benchmark parses 61 PDFs and 113 questions: **page hit@5 0.850, page@1 0.540, snippet hit@5 0.858, MRR 0.664** with the retained BGE reranker; the 22-question new-document check reaches 0.545 page hit@1 and 0.773 page hit@5. These are retrieval measurements, not answer accuracy or human relevance. See [Evaluation](evaluation.md) for the retained machine-readable records.
+**External retrieval checks.** Retrieval is measured separately on internal regression and product-scoped external sets. The internal set measures strict passage identity; the external sets measure page and snippet evidence support. Both are retrieval measurements, not answer accuracy or human relevance. Local result files are not committed; the runners are `scripts/evaluate_financebench.py` and `scripts/evaluate_finder.py`.
 
-For narrative claims, a first pass over 40 delivered claims was self-reviewed by the project author, who is not a domain specialist. The sample was selected from delivered claims, so it excludes rejected drafts and refusals. Independent domain review remains pending.
+No independent domain review exists yet. An author self-review is not a substitute for independent review of narrative claims; the current evaluation is a workflow measurement, not a human gold standard.
 
 ### What the evaluation proves
 
@@ -100,7 +100,7 @@ For narrative claims, a first pass over 40 delivered claims was self-reviewed by
 - It does not prove general answer accuracy. There is no independent human gold standard.
 - It does not prove that every narrative claim is supported. Model review is not a human reviewer.
 - It does not prove production readiness. The latency, cost, and issuer coverage are not production-grade.
-- It does not prove human relevance or answer accuracy: the evidence-page check is 0.920 page hit@5 and 0.920 snippet hit@5, while the full-filing check is 0.850 and 0.858 on 61 parsed PDFs. The retained full-filing BGE reranker reaches page@1 0.540 and MRR 0.664; the 22-question new-document check is 0.545 page hit@1 / 0.773 page hit@5.
+- It does not prove human relevance or answer accuracy: retrieval is measured separately on internal and external sets, and local result files are not committed.
 
 ## Failure taxonomy
 
@@ -136,9 +136,9 @@ For a bank, the useful part is not "the model is smart." It is "the model's outp
 ## What I would do next
 
 1. **Independent human review.** Recruit two or three credit-risk or financial-analysis reviewers, blind a sample of claims, and publish the disagreement rate. Without this, the current answer-coverage figure is only a self-review.
-2. **Latency and cost.** The pre-optimization frozen model-using questions have a P95 of 842.1 seconds and 4.87M reported tokens for the full run. That remains too slow for an interactive workflow. The next step is caching, smaller models for extraction, parallel tool calls, and a hard cost budget per answer.
+2. **Latency and cost.** The current interactive run reaches model-backed P50 45.6 s / P95 90.6 s with 4.28 M tokens. The next step is a hard dollar budget per answer and a cost-per-question report; the remaining latency work is author-side planning rather than review.
 3. **Credit-risk vertical.** The new `examples/credit-risk` demo reuses the corpus, passage, package, and verifier layers on synthetic policy and model-validation documents. The next step is an independent review of that vertical and a larger question set.
-4. **Retrieval.** The evidence-page check reaches page hit@5 0.920 and snippet hit@5 0.920; the full-filing BGE reranker reaches page@1 0.540, page@5 0.850 and MRR 0.664 on 61 parsed PDFs. The next step is a real held-out split and table-aware retrieval for domain/earnings questions, not larger fixed chunks.
+4. **Retrieval.** The external checks are runnable but their local result files are not committed. The next step is a real held-out split and table-aware retrieval for domain/earnings questions, not larger fixed chunks.
 5. **Coverage.** Foreign issuers, earnings calls, and cross-currency ADS bridges are still incomplete. Coverage should be described explicitly rather than implied.
 6. **Packaging.** The verifier is already separable. The next step is a small CLI distribution that a reviewer can run without installing the full application.
 

@@ -62,7 +62,7 @@ Latest run: **2026-12-03**, 140 questions, DeepSeek research and `glm-5.3-flash`
 
 Two answerable causal questions returned partial answers with explicit gaps (`causality-003/019`); the rest returned complete answers. Failure accounting is explicit: **0 hard failures**, **2 evidence gaps**, **40 expected cases** (20 refusals + 20 market-policy). Latency, token counts, the numeric audit and the exact question IDs are in [Evaluation](docs/evaluation.md) and [Interactive speed profile](docs/speed-profile.md); raw run records stay local and are not committed. These are engineering measurements, not an independent human accuracy study.
 
-**Speed:** numeric questions are usually answered in under a second. Model-backed narrative questions in the 140-question run reached **P50 45.6 s / P95 90.6 s**. The default configuration is a batch profile; the interactive profile is documented in [Interactive speed profile](docs/speed-profile.md). The historical Mimo batch baseline (P50 121.3 s / P95 464.6 s) is retained in [Latency budget](docs/latency-budget.md) for comparison.
+**Speed:** numeric questions are usually answered in under a second. Model-backed narrative questions in the 140-question run reached **P50 45.6 s / P95 90.6 s**. The default configuration is a batch profile; the interactive profile is documented in [Interactive speed profile](docs/speed-profile.md), and the current token/timeout budget is in [Latency budget](docs/latency-budget.md).
 
 ## Try it in 60 seconds
 
@@ -139,7 +139,7 @@ Copy `.env.example` to `.env` and set values locally. Never commit `.env`.
 | `FC_SEC_USER_AGENT` | Contact name and email required by SEC requests |
 | `FC_API_BASE` / `FC_API_KEY` | OpenAI-compatible provider endpoint and private key |
 | `FC_MODEL` | Research model; the checked-in example uses DeepSeek |
-| `FC_REVIEW_MODEL` | Separate review model; the checked-in example uses Mimo |
+| `FC_REVIEW_MODEL` | Separate review model; the checked-in example uses `glm-5.3-flash` |
 | `FC_RESEARCH_TIMEOUT` | Overall time limit for one research run; the public example is 3,000 seconds |
 | `FC_WATCHLIST_TRIGGERS_ENABLED` | Optional: scan saved tickers and queue research only when enabled |
 | `FC_EMBEDDING_MODE` | `off` for keyword retrieval or `local` for optional local embeddings |
@@ -154,7 +154,7 @@ Model requests may incur provider charges. The application does not place trades
 For an OpenCode Go subscription, use
 `FC_API_BASE=https://opencode.ai/inference/go/openai/v1`, a stable
 `FC_SESSION_ID`, and the HTTP model ids (`deepseek-v4.1-flash`,
-`glm-5.3-flash`; `mimo-v2.6-flash` is a slower fallback). The pay-as-you-go
+`glm-5.3-flash`; `mimo-v2.6-flash` is a fallback). The pay-as-you-go
 base URL and the free-tier models do not accept a Go key from an external client. See [OpenCode Go](docs/opencode-go.md).
 
 ## Disclosure monitoring (Monitor v1)

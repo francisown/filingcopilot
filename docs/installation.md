@@ -76,8 +76,7 @@ log bodies, prompts, query strings or keys.
 See the [README](../README.md#try-it-before-configuring-a-model) for the first question and
 [configuration example](../.env.example) for optional providers. Install local
 embeddings only when needed with `pip install -e '.[semantic]'` in the active
-environment. Reproducible historical environment measurements are documented
-separately from this installation path.
+environment.
 
 ## Development and tests
 
