@@ -76,7 +76,7 @@ The recorded run used **140 unchanged bilingual questions**: 100 research questi
 | Annual comparisons (20) | 20 | 0 | 0 |
 | **Research questions (100)** | **98** | **2** | **0** |
 
-The other 40 questions asked about unsupported future-price guarantees or hypothetical market-source failures. All 40 received a specific boundary explanation with no model call. They are recorded as `abstained` by the runner; they are not 40 failed model answers.
+The other 40 questions asked about unsupported future-price guarantees or hypothetical market-source failures. The 20 forecast-boundary questions abstained; the 20 market-outage cases returned a partial degraded answer. None of the 40 is counted as a failed model answer.
 
 The current interactive run used models for 60 questions and reported 4.28 M tokens. Model-backed latency was P50 45.6 s / P95 90.6 s. The overall median remains dominated by deterministic rows and does not describe research latency.
 
