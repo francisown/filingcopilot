@@ -62,7 +62,7 @@ Latest run: **2026-12-03**, 140 questions, DeepSeek research and `glm-5.3-flash`
 
 Two answerable causal questions returned partial answers with explicit gaps (`causality-003/019`); the rest returned complete answers. Failure accounting is explicit: **0 hard failures**, **2 evidence gaps**, **40 expected cases** (20 refusals + 20 market-policy). Latency, token counts, the numeric audit and the exact question IDs are in [Evaluation](docs/evaluation.md) and [Interactive speed profile](docs/speed-profile.md); raw run records stay local and are not committed. These are engineering measurements, not an independent human accuracy study.
 
-**Speed:** numeric questions are usually answered in under a second. Model-backed narrative questions in the 140-question run reached **P50 45.6 s / P95 90.6 s**. The default configuration is a batch profile; the interactive profile is documented in [Interactive speed profile](docs/speed-profile.md), and the current token/timeout budget is in [Latency budget](docs/latency-budget.md).
+**Speed:** numeric questions are usually answered in under a second. Model-backed narrative questions in the 140-question run reached **P50 45.6 s / P95 90.6 s**. The default configuration is a batch profile; the interactive profile, timeout and cost budget are in [Interactive speed profile](docs/speed-profile.md).
 
 ## Try it in 60 seconds
 
@@ -184,7 +184,6 @@ SMTP/Slack, brief-budget and scoring details are in
 
 - [Architecture](docs/architecture.md)
 - [Evaluation and denominators](docs/evaluation.md)
-- [Latency and cost budget](docs/latency-budget.md)
 - [Interactive speed profile](docs/speed-profile.md)
 - [Case study](docs/case-study.md)
 - [Installation](docs/installation.md)

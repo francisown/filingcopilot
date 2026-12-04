@@ -77,6 +77,21 @@ If answer coverage matters more than tail latency, use the batch profile:
 `FC_REVIEW_TIMEOUT=300` and `FC_REVIEW_ATTEMPTS=2`. If the provider returns 429
 at interval 0, use 1–2 seconds; do not restore 21.
 
+## Timeout and cost budget
+
+- `FC_RESEARCH_TIMEOUT=300` is the cooperative per-question ceiling. It keeps a
+  single answer from running for an hour; it is not a model-generation limit.
+- `FC_REVIEW_TIMEOUT=60` is interactive. A review that cannot finish within the
+  window withholds its claims instead of approving them.
+- `FC_MODEL_TIMEOUT=60` is deliberate. A 30-second limit produced transient
+  `APITimeoutError` rows on long prompts; the extra wait is cheaper than losing
+  a verified answer.
+- `FC_REFRESH_TIMEOUT=180` covers SEC acquisition. A short refresh timeout can
+  turn a filing download into a false refusal.
+- Mean prompt / completion usage in the current run is 33,350 / 2,322 tokens.
+  Dollar cost is reported only when both per-million prices are configured;
+  without prices the app reports tokens and does not invent a cost.
+
 ## Rejected changes
 
 - **Larger `glm-5.3` reviewer.** It was slower and returned more partial
